@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>مطعم أيمن - اطلب الآن</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Segoe UI',Tahoma,Arial,sans-serif; background:#f9fafb; color:#1c1c1c; direction:rtl; max-width:480px; margin:0 auto; min-height:100vh; position:relative; }
+
+  /* ── HEADER ── */
+  .header {
+    background:linear-gradient(135deg,#ea580c,#f59e0b);
+    color:white; padding:14px 16px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 4px 20px rgba(234,88,12,.35);
+  }
+  .header-inner { display:flex; align-items:center; justify-content:space-between; }
+  .header-logo { display:flex; align-items:center; gap:10px; }
+  .header-logo .icon { font-size:26px; background:rgba(255,255,255,.2); border-radius:12px; padding:5px 9px; }
+  .header-logo h1 { font-size:17px; font-weight:900; }
+  .header-logo p { font-size:11px; opacity:.8; margin-top:1px; }
+  .header-btns { display:flex; gap:8px; }
+  .btn-icon { background:rgba(255,255,255,.2); border:none; color:white; border-radius:10px; padding:7px 10px; cursor:pointer; font-size:16px; position:relative; }
+  .cart-badge { position:absolute; top:-5px; left:-5px; background:#ef4444; color:white; border-radius:50%; width:19px; height:19px; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+
+  /* ── HERO ── */
+  .hero { background:linear-gradient(135deg,#f97316,#f59e0b); padding:16px 16px 28px; color:white; }
+  .hero h2 { font-size:20px; font-weight:900; margin-bottom:12px; }
+  .hero p { font-size:13px; opacity:.85; margin-bottom:14px; }
+  .search-box { background:rgba(255,255,255,.25); border-radius:14px; padding:10px 14px; display:flex; align-items:center; gap:8px; }
+  .search-box input { background:transparent; border:none; outline:none; color:white; font-size:14px; flex:1; font-family:inherit; }
+  .search-box input::placeholder { color:rgba(255,255,255,.75); }
+
+  /* ── MAIN CONTENT ── */
+  .main { padding:0 0 90px; }
+
+  /* ── CATEGORIES ── */
+  .categories { padding:14px 12px 6px; display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; }
+  .categories::-webkit-scrollbar { display:none; }
+  .cat-btn { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:4px; background:white; border:2px solid #f3f4f6; border-radius:16px; padding:10px 14px; cursor:pointer; transition:.2s; box-shadow:0 1px 6px rgba(0,0,0,.06); }
+  .cat-btn.active { background:#f97316; border-color:#f97316; color:white; box-shadow:0 4px 14px rgba(249,115,22,.35); }
+  .cat-btn .cat-icon { font-size:22px; }
+  .cat-btn .cat-name { font-size:11px; font-weight:700; white-space:nowrap; color:#374151; }
+  .cat-btn.active .cat-name { color:white; }
+
+  /* ── SECTION TITLE ── */
+  .section-title { padding:10px 16px 6px; font-size:14px; font-weight:900; color:#6b7280; }
+
+  /* ── MENU ITEM ── */
+  .item-card { display:flex; align-items:center; gap:12px; background:white; margin:6px 12px; border-radius:18px; padding:12px 14px; box-shadow:0 1px 8px rgba(0,0,0,.06); border:2px solid transparent; transition:.2s; }
+  .item-card:active { transform:scale(.98); }
+  .item-emoji { width:62px; height:62px; background:linear-gradient(135deg,#fff7ed,#fef3c7); border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0; }
+  .item-info { flex:1; min-width:0; }
+  .item-info h3 { font-size:14px; font-weight:900; color:#1c1c1c; }
+  .item-info p { font-size:11px; color:#9ca3af; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .item-price { font-size:15px; font-weight:900; color:#f97316; margin-top:4px; }
+  .item-actions { display:flex; align-items:center; gap:0; flex-shrink:0; }
+  .add-btn { width:38px; height:38px; background:linear-gradient(135deg,#f97316,#f59e0b); color:white; border:none; border-radius:12px; font-size:22px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(249,115,22,.35); transition:.15s; }
+  .add-btn:active { transform:scale(.9); }
+  .qty-ctrl { display:flex; align-items:center; gap:0; background:#f9fafb; border-radius:12px; overflow:hidden; border:2px solid #f3f4f6; }
+  .q-btn { width:34px; height:34px; border:none; background:transparent; font-weight:900; font-size:16px; cursor:pointer; transition:.15s; }
+  .q-btn.minus { color:#ef4444; }
+  .q-btn.minus:active { background:#fee2e2; }
+  .q-btn.plus { color:#22c55e; }
+  .q-btn.plus:active { background:#d1fae5; }
+  .q-val { min-width:28px; text-align:center; font-weight:900; font-size:14px; color:#1c1c1c; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:white; border-top:1px solid #f3f4f6; display:flex; z-index:100; box-shadow:0 -4px 20px rgba(0,0,0,.08); }
+  .nav-btn-b { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 0; border:none; background:none; cursor:pointer; position:relative; transition:.2s; }
+  .nav-btn-b .nb-icon { font-size:20px; }
+  .nav-btn-b .nb-label { font-size:10px; font-weight:700; color:#9ca3af; }
+  .nav-btn-b.active .nb-label { color:#f97316; }
+  .nav-btn-b::after { content:''; position:absolute; bottom:0; width:0; height:3px; background:#f97316; border-radius:3px 3px 0 0; transition:.2s; }
+  .nav-btn-b.active::after { width:32px; }
+
+  /* ── PAGES ── */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* ── CART PAGE ── */
+  .cart-empty { text-align:center; padding:60px 20px; color:#9ca3af; }
+  .cart-empty .e-icon { font-size:60px; margin-bottom:12px; }
+  .cart-item { display:flex; align-items:center; gap:10px; background:white; margin:8px 12px; border-radius:16px; padding:12px; box-shadow:0 1px 6px rgba(0,0,0,.05); }
+  .cart-item-info { flex:1; }
+  .cart-item-name { font-size:13px; font-weight:900; }
+  .cart-item-price { font-size:12px; color:#f97316; font-weight:700; margin-top:2px; }
+  .cart-summary { background:white; margin:12px; border-radius:18px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .summary-row { display:flex; justify-content:space-between; font-size:13px; padding:5px 0; color:#374151; }
+  .summary-row.total { font-size:18px; font-weight:900; border-top:2px solid #f9fafb; margin-top:6px; padding-top:10px; }
+  .summary-row.total span:last-child { color:#f97316; }
+
+  /* ── CHECKOUT ── */
+  .checkout-card { background:white; margin:12px; border-radius:18px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .checkout-title { font-size:14px; font-weight:900; color:#374151; margin-bottom:14px; }
+  .inp { width:100%; border:2px solid #e5e7eb; border-radius:12px; padding:11px 14px; font-size:14px; color:#1c1c1c; outline:none; font-family:inherit; transition:.2s; }
+  .inp:focus { border-color:#f97316; }
+  .inp-label { font-size:12px; font-weight:700; color:#374151; margin-bottom:4px; display:block; }
+  .inp-group { margin-bottom:12px; }
+  .autofill-notice { background:#f0fdf4; border:2px solid #bbf7d0; border-radius:10px; padding:8px 12px; font-size:12px; color:#15803d; font-weight:700; margin-top:-4px; margin-bottom:12px; display:none; }
+
+  /* ── BUTTONS ── */
+  .btn-main { width:100%; padding:14px; font-size:15px; font-weight:900; color:white; background:linear-gradient(135deg,#f97316,#f59e0b); border:none; border-radius:16px; cursor:pointer; box-shadow:0 4px 18px rgba(249,115,22,.35); transition:.2s; font-family:inherit; }
+  .btn-main:active { transform:scale(.98); opacity:.9; }
+  .btn-wa { background:#25d366; }
+  .btn-wa:active { background:#128c7e; }
+  .btn-main-wrap { padding:14px 12px; }
+
+  /* ── TRACKING ── */
+  .tracking-hero { background:linear-gradient(135deg,#22c55e,#16a34a); color:white; padding:24px 20px; text-align:center; }
+  .tracking-hero .t-icon { font-size:60px; margin-bottom:10px; animation:bounce .8s ease infinite alternate; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-8px)} }
+  .tracking-hero h2 { font-size:20px; font-weight:900; }
+  .tracking-hero p { opacity:.85; font-size:13px; margin-top:4px; }
+  .order-num-badge { display:inline-block; background:rgba(255,255,255,.25); border-radius:10px; padding:5px 14px; font-weight:900; font-size:14px; margin-top:10px; }
+  .status-track { background:white; margin:12px; border-radius:18px; padding:16px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  .status-step { display:flex; align-items:center; gap:12px; padding:10px; border-radius:12px; transition:.3s; margin-bottom:4px; }
+  .status-step.done { background:#f0fdf4; }
+  .status-step.pending { opacity:.4; }
+  .step-circle { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0; }
+  .step-circle.done { background:#22c55e; color:white; }
+  .step-circle.pending { background:#e5e7eb; color:#9ca3af; }
+  .step-label { font-size:13px; font-weight:700; }
+  .step-label.done { color:#15803d; }
+  .step-label.pending { color:#9ca3af; }
+
+  /* ── MY ORDERS ── */
+  .my-order-card { background:white; margin:8px 12px; border-radius:16px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,.05); }
+  .mo-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+  .mo-id { font-size:11px; color:#9ca3af; font-family:monospace; }
+  .mo-total { font-size:16px; font-weight:900; color:#f97316; }
+  .mo-items { font-size:12px; color:#6b7280; margin-bottom:6px; }
+  .mo-date { font-size:11px; color:#9ca3af; }
+
+  /* ── PILL ── */
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+  .pill-orange { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+  .pill-blue { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+  .pill-green { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+  .pill-gray { background:#f9fafb; color:#6b7280; border:1px solid #e5e7eb; }
+
+  /* ── TOAST ── */
+  .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#f97316,#f59e0b); color:white; padding:12px 22px; border-radius:14px; box-shadow:0 6px 24px rgba(249,115,22,.4); z-index:999; font-weight:700; font-size:13px; text-align:center; display:none; white-space:pre-line; max-width:320px; line-height:1.5; }
+  .toast.show { display:block; animation:fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;top:4px} to{opacity:1;top:16px} }
+
+  /* NO ITEMS */
+  .no-items { text-align:center; padding:40px; color:#9ca3af; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-logo">
+      <div class="icon">🍽️</div>
+      <div>
+        <h1 id="res-name">مطعم أيمن</h1>
+        <p id="res-hours">9 صباحاً - 12 منتصف الليل</p>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button class="btn-icon" onclick="showPage('myorders')" title="طلباتي">👤</button>
+      <button class="btn-icon" onclick="showPage('cart')" style="position:relative">
+        🛒<span class="cart-badge" id="cart-badge" style="display:none">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h2>اطلب وجبتك المفضلة 🎉</h2>
+    <p id="res-address-hero">📍 المنيا</p>
+    <div class="search-box">
+      <span style="font-size:16px">🔍</span>
+      <input type="text" id="search-input" placeholder="ابحث عن أي صنف..." oninput="renderHomeItems()">
+    </div>
+  </div>
+  <div class="main">
+    <div class="categories" id="categories-row"></div>
+    <div class="section-title" id="cat-section-title"></div>
+    <div id="items-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════ CART PAGE ══════════════ -->
+<div class="page" id="page-cart">
+  <div style="padding:14px 16px;font-size:18px;font-weight:900;border-bottom:1px solid #f3f4f6;background:white">🛒 سلة الطلبات</div>
+  <div id="cart-body"></div>
+</div>
+
+<!-- ══════════════ CHECKOUT PAGE ══════════════ -->
+<div class="page" id="page-checkout">
+  <div style="padding:14px 16px;font-size:18px;font-weight:900;border-bottom:1px solid #f3f4f6;background:white">📋 إتمام الطلب</div>
+
+  <!-- Steps indicator -->
+  <div style="display:flex;align-items:center;padding:14px 20px;gap:0">
+    <div id="step1-ind" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700">
+      <div style="width:26px;height:26px;border-radius:50%;background:#f97316;color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900">1</div>
+      <span style="color:#f97316">بياناتك</span>
+    </div>
+    <div style="flex:1;height:2px;background:#e5e7eb;margin:0 8px"></div>
+    <div id="step2-ind" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;opacity:.4">
+      <div style="width:26px;height:26px;border-radius:50%;background:#e5e7eb;color:#9ca3af;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900">2</div>
+      <span style="color:#9ca3af">تأكيد</span>
+    </div>
+  </div>
+
+  <!-- Step 1 -->
+  <div id="checkout-step1">
+    <div class="checkout-card">
+      <div class="checkout-title">👤 بياناتك</div>
+      <div class="inp-group">
+        <label class="inp-label">رقم الهاتف *</label>
+        <input class="inp" id="c-phone" type="tel" placeholder="01XXXXXXXXX" oninput="customerLookup()">
+      </div>
+      <div class="autofill-notice" id="autofill-notice"></div>
+      <div class="inp-group">
+        <label class="inp-label">الاسم *</label>
+        <input class="inp" id="c-name" placeholder="اسمك الكريم">
+      </div>
+      <div class="inp-group">
+        <label class="inp-label">العنوان</label>
+        <input class="inp" id="c-address" placeholder="عنوان التوصيل (اختياري)">
+      </div>
+    </div>
+    <div class="btn-main-wrap">
+      <button class="btn-main" onclick="goToStep2()">التالي ←</button>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div id="checkout-step2" style="display:none">
+    <div class="checkout-card">
+      <div class="checkout-title">📦 تأكيد الطلب</div>
+      <div id="confirm-customer-info" style="background:#fff7ed;border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.8"></div>
+      <div id="confirm-items"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:900;font-size:17px;border-top:2px solid #f9fafb;padding-top:10px;margin-top:8px">
+        <span>الإجمالي</span>
+        <span style="color:#f97316" id="confirm-total"></span>
+      </div>
+    </div>
+    <div style="padding:0 12px;display:flex;gap:10px">
+      <button onclick="goToStep1()" style="flex:1;padding:12px;border:2px solid #e5e7eb;border-radius:14px;background:white;font-weight:700;font-size:13px;cursor:pointer">← رجوع</button>
+      <button class="btn-main btn-wa" style="flex:2" onclick="placeOrder()">✅ إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TRACKING PAGE ══════════════ -->
+<div class="page" id="page-tracking">
+  <div class="tracking-hero">
+    <div class="t-icon">🎉</div>
+    <h2>تم إرسال طلبك!</h2>
+    <p>تم إرسال الطلب على واتساب المطعم</p>
+    <div class="order-num-badge" id="tracking-order-num">#—</div>
+  </div>
+  <div class="status-track">
+    <div style="font-weight:900;margin-bottom:10px">تتبع طلبك</div>
+    <div id="status-steps"></div>
+  </div>
+  <div class="checkout-card" id="tracking-items"></div>
+  <div class="btn-main-wrap" style="padding-bottom:20px">
+    <button class="btn-main" onclick="showPage('home')">🏠 العودة للقائمة</button>
+  </div>
+</div>
+
+<!-- ══════════════ MY ORDERS PAGE ══════════════ -->
+<div class="page" id="page-myorders">
+  <div style="padding:14px 16px;font-size:18px;font-weight:900;border-bottom:1px solid #f3f4f6;background:white">📦 طلباتي</div>
+  <div id="myorders-body" style="padding-bottom:90px"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn-b active" id="nav-home" onclick="showPage('home')">
+    <span class="nb-icon">🍽️</span><span class="nb-label">القائمة</span>
+  </button>
+  <button class="nav-btn-b" id="nav-cart" onclick="showPage('cart')">
+    <span class="nb-icon">🛒</span><span class="nb-label">السلة</span>
+  </button>
+  <button class="nav-btn-b" id="nav-myorders" onclick="showPage('myorders')">
+    <span class="nb-icon">📦</span><span class="nb-label">طلباتي</span>
+  </button>
+</nav>
+
+<script>
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+const WHATSAPP = "201288737134";
+let settings = {name:"مطعم أيمن",phone:"01288737134",address:"المنيا",currency:"جنيه",hours:"9 صباحاً - 12 منتصف الليل"};
+let categories = [
+  {id:"c1",name:"كريب",icon:"🥞"},
+  {id:"c2",name:"سندوتشات",icon:"🥪"},
+  {id:"c3",name:"مشروبات",icon:"🥤"},
+  {id:"c4",name:"حلويات",icon:"🍰"},
+];
+let menuItems = [
+  {id:"m1",name:"كريب فيليه",category:"c1",price:45,desc:"كريب بالفيليه المشوي",image:"🥞",available:true},
+  {id:"m2",name:"كريب فراخ",category:"c1",price:40,desc:"كريب بصدر الفراخ",image:"🥞",available:true},
+  {id:"m3",name:"كريب ميكس",category:"c1",price:50,desc:"تشكيلة متنوعة",image:"🥞",available:true},
+  {id:"m4",name:"كريب نوتيلا",category:"c1",price:35,desc:"نوتيلا وموز",image:"🥞",available:true},
+  {id:"m5",name:"سندوتش فيليه",category:"c2",price:35,desc:"فيليه مع صوص",image:"🥪",available:true},
+  {id:"m6",name:"بيبسي",category:"c3",price:15,desc:"بيبسي باردة",image:"🥤",available:true},
+  {id:"m7",name:"عصير برتقال",category:"c3",price:20,desc:"عصير طازج",image:"🍊",available:true},
+  {id:"m8",name:"كنافة",category:"c4",price:30,desc:"كنافة بالجبن الرومي",image:"🍰",available:true},
+];
+let customers = [];
+let orders = [];
+let cart = [];
+let activeCat = "c1";
+let lastOrderId = null;
+
+// ════════════════════════════════════════════════════
+// STORAGE
+// ════════════════════════════════════════════════════
+const KEYS = {settings:"ayman_settings",menu:"ayman_menu",categories:"ayman_categories",customers:"ayman_customers",orders:"ayman_orders"};
+
+async function sGet(k) {
+  try { const r = await window.storage.get(k,true); return r ? JSON.parse(r.value) : null; } catch { return null; }
+}
+async function sSet(k,v) {
+  try { await window.storage.set(k,JSON.stringify(v),true); } catch {}
+}
+
+async function loadAll() {
+  const s=await sGet(KEYS.settings); if(s) settings=s;
+  const c=await sGet(KEYS.categories); if(c&&c.length) categories=c;
+  const m=await sGet(KEYS.menu); if(m&&m.length) menuItems=m;
+  const cu=await sGet(KEYS.customers); if(cu) customers=cu;
+  const o=await sGet(KEYS.orders); if(o) orders=o;
+  applySettings();
+  renderCategories();
+  renderHomeItems();
+}
+
+// Poll for menu/settings updates every 5s
+setInterval(async () => {
+  const m=await sGet(KEYS.menu); if(m) menuItems=m;
+  const s=await sGet(KEYS.settings); if(s) { settings=s; applySettings(); }
+  const c=await sGet(KEYS.categories); if(c&&c.length) categories=c;
+  const o=await sGet(KEYS.orders); if(o) { orders=o; refreshTrackingIfOpen(); }
+  const cu=await sGet(KEYS.customers); if(cu) customers=cu;
+}, 5000);
+
+function applySettings() {
+  document.getElementById('res-name').textContent = settings.name;
+  document.getElementById('res-hours').textContent = settings.hours;
+  document.getElementById('res-address-hero').textContent = '📍 ' + settings.address;
+  document.title = settings.name + ' - اطلب الآن';
+}
+
+// ════════════════════════════════════════════════════
+// HOME PAGE
+// ════════════════════════════════════════════════════
+function renderCategories() {
+  document.getElementById('categories-row').innerHTML = categories.map(c =>
+    `<button class="cat-btn ${c.id===activeCat?'active':''}" onclick="setActiveCat('${c.id}')">
+      <span class="cat-icon">${c.icon}</span>
+      <span class="cat-name">${c.name}</span>
+    </button>`
+  ).join('');
+}
+
+function setActiveCat(id) {
+  activeCat = id;
+  document.getElementById('search-input').value='';
+  renderCategories();
+  renderHomeItems();
+}
+
+function renderHomeItems() {
+  const q = document.getElementById('search-input').value.trim();
+  const cat = categories.find(c=>c.id===activeCat);
+  let items = menuItems.filter(m=>m.available);
+  if(q) {
+    items = items.filter(m=>m.name.includes(q)||(m.desc&&m.desc.includes(q)));
+    document.getElementById('cat-section-title').textContent = `نتائج "${q}" (${items.length})`;
+  } else {
+    items = items.filter(m=>m.category===activeCat);
+    document.getElementById('cat-section-title').textContent = cat ? cat.icon+' '+cat.name : '';
+  }
+  if(items.length===0) {
+    document.getElementById('items-list').innerHTML='<div class="no-items">لا يوجد أصناف متاحة 🍽️</div>';
+    return;
+  }
+  document.getElementById('items-list').innerHTML = items.map(item => {
+    const inCart = cart.find(c=>c.itemId===item.id);
+    return `<div class="item-card">
+      <div class="item-emoji">${item.image||'🍽️'}</div>
+      <div class="item-info">
+        <h3>${item.name}</h3>
+        ${item.desc?`<p>${item.desc}</p>`:''}
+        <div class="item-price">${item.price} ${settings.currency}</div>
+      </div>
+      <div class="item-actions">
+        ${inCart
+          ? `<div class="qty-ctrl">
+              <button class="q-btn minus" onclick="changeQty('${item.id}',${inCart.qty-1})">−</button>
+              <span class="q-val">${inCart.qty}</span>
+              <button class="q-btn plus" onclick="changeQty('${item.id}',${inCart.qty+1})">+</button>
+             </div>`
+          : `<button class="add-btn" onclick="addToCart('${item.id}')">+</button>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addToCart(id) {
+  const ex=cart.findIndex(c=>c.itemId===id);
+  if(ex>=0) cart[ex].qty++;
+  else cart.push({itemId:id,qty:1});
+  updateCartBadge();
+  renderHomeItems();
+  const item=menuItems.find(m=>m.id===id);
+  showToast(`✅ ${item?item.name:''} أُضيف للسلة`);
+}
+
+function changeQty(id,qty) {
+  if(qty<=0) cart=cart.filter(c=>c.itemId!==id);
+  else { const ex=cart.findIndex(c=>c.itemId===id); if(ex>=0) cart[ex].qty=qty; }
+  updateCartBadge();
+  renderHomeItems();
+  if(document.getElementById('page-cart').classList.contains('active')) renderCartPage();
+}
+
+function updateCartBadge() {
+  const total=cart.reduce((s,c)=>s+c.qty,0);
+  const badge=document.getElementById('cart-badge');
+  badge.textContent=total;
+  badge.style.display=total>0?'flex':'none';
+}
+
+// ════════════════════════════════════════════════════
+// CART PAGE
+// ════════════════════════════════════════════════════
+function renderCartPage() {
+  const body=document.getElementById('cart-body');
+  if(cart.length===0){
+    body.innerHTML=`<div class="cart-empty"><div class="e-icon">🛒</div><p style="font-size:16px;font-weight:700;margin-bottom:8px">السلة فارغة</p><button onclick="showPage('home')" style="color:#f97316;font-weight:700;background:none;border:none;cursor:pointer;font-size:14px">اذهب للقائمة ←</button></div>`;
+    return;
+  }
+  let total=0;
+  const itemsHTML = cart.map(it=>{
+    const item=menuItems.find(m=>m.id===it.itemId);
+    if(!item) return '';
+    const sub=item.price*it.qty; total+=sub;
+    return `<div class="cart-item">
+      <span style="font-size:26px">${item.image||'🍽️'}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">${sub} ${settings.currency}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="q-btn minus" onclick="changeQty('${item.id}',${it.qty-1})">−</button>
+        <span class="q-val">${it.qty}</span>
+        <button class="q-btn plus" onclick="changeQty('${item.id}',${it.qty+1})">+</button>
+      </div>
+    </div>`;
+  }).join('');
+  body.innerHTML = `${itemsHTML}
+    <div class="cart-summary">
+      <div class="summary-row total"><span>الإجمالي</span><span>${total} ${settings.currency}</span></div>
+    </div>
+    <div class="btn-main-wrap">
+      <button class="btn-main" onclick="showPage('checkout')">إتمام الطلب 🚀</button>
+    </div>
+    <div style="height:20px"></div>`;
+}
+
+// ════════════════════════════════════════════════════
+// CHECKOUT
+// ════════════════════════════════════════════════════
+function customerLookup() {
+  const phone=document.getElementById('c-phone').value.trim();
+  const c=customers.find(cu=>cu.phone===phone);
+  const notice=document.getElementById('autofill-notice');
+  if(c){
+    document.getElementById('c-name').value=c.name;
+    document.getElementById('c-address').value=c.address||'';
+    notice.textContent=`✅ أهلاً ${c.name}! تم تعبئة بياناتك تلقائياً`;
+    notice.style.display='block';
+  } else {
+    notice.style.display='none';
+  }
+}
+
+function goToStep2() {
+  const phone=document.getElementById('c-phone').value.trim();
+  const name=document.getElementById('c-name').value.trim();
+  if(!phone||!name){alert('يرجى إدخال رقم الهاتف والاسم');return;}
+  if(cart.length===0){alert('السلة فارغة');return;}
+  const address=document.getElementById('c-address').value.trim();
+  // Fill confirm
+  document.getElementById('confirm-customer-info').innerHTML=`
+    <div><b>👤 الاسم:</b> ${name}</div>
+    <div><b>📞 الهاتف:</b> ${phone}</div>
+    ${address?`<div><b>📍 العنوان:</b> ${address}</div>`:''}`;
+  let total=0;
+  document.getElementById('confirm-items').innerHTML = cart.map(it=>{
+    const item=menuItems.find(m=>m.id===it.itemId);
+    if(!item) return '';
+    const sub=item.price*it.qty; total+=sub;
+    return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f9fafb">
+      <span>${it.qty} × ${item.name}</span>
+      <span style="color:#f97316;font-weight:700">${sub} ${settings.currency}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('confirm-total').textContent = total + ' ' + settings.currency;
+  document.getElementById('checkout-step1').style.display='none';
+  document.getElementById('checkout-step2').style.display='block';
+  // Update step indicator
+  document.getElementById('step2-ind').style.opacity='1';
+  document.getElementById('step2-ind').querySelector('div').style.background='#f97316';
+  document.getElementById('step2-ind').querySelector('div').style.color='white';
+  document.getElementById('step2-ind').querySelector('span').style.color='#f97316';
+}
+
+function goToStep1() {
+  document.getElementById('checkout-step1').style.display='block';
+  document.getElementById('checkout-step2').style.display='none';
+  document.getElementById('step2-ind').style.opacity='.4';
+  document.getElementById('step2-ind').querySelector('div').style.background='#e5e7eb';
+  document.getElementById('step2-ind').querySelector('div').style.color='#9ca3af';
+  document.getElementById('step2-ind').querySelector('span').style.color='#9ca3af';
+}
+
+function placeOrder() {
+  const phone=document.getElementById('c-phone').value.trim();
+  const name=document.getElementById('c-name').value.trim();
+  const address=document.getElementById('c-address').value.trim();
+  if(!phone||!name||cart.length===0) return;
+
+  const total=cart.reduce((s,i)=>{const item=menuItems.find(m=>m.id===i.itemId);return s+(item?item.price:0)*i.qty;},0);
+
+  // Save/update customer
+  let custId=customers.find(c=>c.phone===phone)?.id;
+  if(!custId){
+    custId='cus'+Date.now();
+    customers.push({id:custId,name,phone,address});
+  } else {
+    customers=customers.map(c=>c.id===custId?{...c,name,address}:c);
+  }
+  sSet(KEYS.customers,customers);
+
+  // Save order
+  const order={id:'ord'+Date.now(),customerId:custId,items:[...cart],total,status:'new',createdAt:new Date().toISOString()};
+  orders.unshift(order);
+  sSet(KEYS.orders,orders);
+  lastOrderId=order.id;
+
+  // Build WhatsApp message
+  const lines=cart.map(i=>{const item=menuItems.find(m=>m.id===i.itemId);return `• ${i.qty} × ${item?item.name:'صنف'} — ${(item?item.price:0)*i.qty} ${settings.currency}`;}).join('\n');
+  const msg=`🔔 *طلب جديد — ${settings.name}*\n━━━━━━━━━━━━━━━\n👤 *الاسم:* ${name}\n📞 *الهاتف:* ${phone}\n📍 *العنوان:* ${address||'—'}\n━━━━━━━━━━━━━━━\n🍽️ *الطلب:*\n${lines}\n━━━━━━━━━━━━━━━\n💰 *الإجمالي: ${total} ${settings.currency}*\n🆔 رقم الطلب: #${order.id.slice(-5)}`;
+
+  // Open WhatsApp
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
+
+  // Clear cart
+  cart=[];
+  updateCartBadge();
+
+  // Reset checkout
+  goToStep1();
+
+  // Show tracking
+  showTrackingPage(order);
+}
+
+// ════════════════════════════════════════════════════
+// TRACKING
+// ════════════════════════════════════════════════════
+function showTrackingPage(order) {
+  document.getElementById('tracking-order-num').textContent = '#'+order.id.slice(-5);
+  renderTrackingStatus(order);
+  // Items
+  let total=0;
+  document.getElementById('tracking-items').innerHTML = `
+    <div style="font-weight:900;margin-bottom:10px">تفاصيل الطلب</div>
+    ${order.items.map(it=>{const item=menuItems.find(m=>m.id===it.itemId);if(!item)return '';const sub=item.price*it.qty;total+=sub;return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f9fafb"><span>${it.qty} × ${item.name}</span><span style="color:#f97316;font-weight:700">${sub} ${settings.currency}</span></div>`;}).join('')}
+    <div style="display:flex;justify-content:space-between;font-weight:900;font-size:16px;padding-top:10px;margin-top:6px"><span>الإجمالي</span><span style="color:#f97316">${order.total} ${settings.currency}</span></div>`;
+  showPage('tracking');
+}
+
+function renderTrackingStatus(order) {
+  const status=order.status||'new';
+  const steps=[
+    {id:'new',label:'📥 تم استلام طلبك'},
+    {id:'preparing',label:'👨‍🍳 قيد التحضير'},
+    {id:'ready',label:'✅ جاهز للتوصيل'},
+    {id:'delivered',label:'🚗 تم التوصيل'},
+  ];
+  const idx={new:0,preparing:1,ready:2,delivered:3}[status]??0;
+  document.getElementById('status-steps').innerHTML=steps.map((s,i)=>{
+    const done=i<=idx;
+    return `<div class="status-step ${done?'done':'pending'}">
+      <div class="step-circle ${done?'done':'pending'}">${done?'✓':i+1}</div>
+      <span class="step-label ${done?'done':'pending'}">${s.label}</span>
+    </div>`;
+  }).join('');
+}
+
+function refreshTrackingIfOpen() {
+  if(!lastOrderId) return;
+  if(!document.getElementById('page-tracking').classList.contains('active')) return;
+  const order=orders.find(o=>o.id===lastOrderId);
+  if(order) renderTrackingStatus(order);
+}
+
+// ════════════════════════════════════════════════════
+// MY ORDERS
+// ════════════════════════════════════════════════════
+function renderMyOrders() {
+  const phone=document.getElementById('c-phone').value||'';
+  const cu=customers.find(c=>c.phone===phone);
+  const body=document.getElementById('myorders-body');
+  if(!cu){
+    body.innerHTML=`<div class="cart-empty"><div class="e-icon">👤</div><p style="font-weight:700">أكمل طلباً أولاً لتظهر هنا طلباتك</p></div>`;
+    return;
+  }
+  const myOrders=orders.filter(o=>o.customerId===cu.id);
+  if(myOrders.length===0){
+    body.innerHTML=`<div class="cart-empty"><div class="e-icon">📦</div><p style="font-weight:700">لا توجد طلبات بعد</p></div>`;
+    return;
+  }
+  const pillMap={new:'pill-orange',preparing:'pill-blue',ready:'pill-green',delivered:'pill-gray'};
+  const lblMap={new:'جديد',preparing:'قيد التحضير',ready:'جاهز',delivered:'تم التوصيل'};
+  body.innerHTML=myOrders.map(o=>`
+    <div class="my-order-card">
+      <div class="mo-header">
+        <div><div class="mo-id">#${o.id.slice(-5)}</div></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="pill ${pillMap[o.status]||'pill-gray'}">${lblMap[o.status]||o.status}</span>
+          <span class="mo-total">${o.total} ${settings.currency}</span>
+        </div>
+      </div>
+      <div class="mo-items">${o.items.map(it=>{const item=menuItems.find(m=>m.id===it.itemId);return `${it.qty}×${item?item.name:'صنف'}`;}).join(' • ')}</div>
+      <div class="mo-date">${o.createdAt?new Date(o.createdAt).toLocaleString('ar-EG'):''}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn-b').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const navEl=document.getElementById('nav-'+id);
+  if(navEl) navEl.classList.add('active');
+  if(id==='cart') renderCartPage();
+  if(id==='myorders') renderMyOrders();
+  window.scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+loadAll();
+</script>
+</body>
+</html>
